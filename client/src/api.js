@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://neuro-check.onrender.com/api",
+  baseURL: "https://neuro-check.onrender.com",
 });
 
 api.interceptors.request.use((config) => {
