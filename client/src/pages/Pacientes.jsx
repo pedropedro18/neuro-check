@@ -41,7 +41,7 @@ export default function Pacientes() {
     setCarregando(true);
     setErro("");
     try {
-      const { data } = await api.get("/patients");
+      const { data } = await api.get("/api/patients");
       const lista = Array.isArray(data) ? data : data.pacientes || [];
 lista.sort((a, b) =>
   a.patient_code.localeCompare(b.patient_code, undefined, { numeric: true })
@@ -68,7 +68,7 @@ setPacientes(lista);
     setErro("");
     setOk("");
     try {
-      await api.post("/patients", form);
+      await api.post("/api/patients", form);
       setOk("Paciente registado.");
       setForm(VAZIO);
       carregar();
