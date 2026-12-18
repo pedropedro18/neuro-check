@@ -14,7 +14,7 @@ export default function Login() {
     setErro("");
     setLoading(true);
     try {
-      const { data } = await api.post("/auth/login", { email, password });
+      const { data } = await api.post("/api/auth/login", { email, password });
       sessionStorage.setItem("token", data.token);
       sessionStorage.setItem("utilizador", JSON.stringify(data.utilizador));
       navigate("/pacientes");

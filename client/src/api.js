@@ -2,6 +2,7 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "https://neuro-check.onrender.com",
+  timeout: 60000, 
 });
 
 api.interceptors.request.use((config) => {
