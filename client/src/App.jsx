@@ -9,7 +9,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/pacientes" element={<Pacientes />} />
       <Route path="*" element={<Navigate to="/login" />} />
-      <Route path="/pacientes/ :id" element={<PacienteDetalheto />} />
+      <Route path="/pacientes/ :id" element={<PacienteDetalhe />} />
     </Routes>
   );
 }
