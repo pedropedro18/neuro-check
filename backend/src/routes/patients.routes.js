@@ -246,6 +246,7 @@ router.delete("/:id", async (req, res) => {
   }
 });
 // Detalhe do paciente
+console.log("user:", req.user, "param:", req.params.id);
 router.get("/:id", async (req, res) => {
   const { rows } = await pool.query(
     "SELECT * FROM patients WHERE id=$1 AND institution_id=$2",
