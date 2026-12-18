@@ -274,7 +274,7 @@ router.post("/:id/notes", async (req, res) => {
   const { rows } = await pool.query(
     `INSERT INTO patient_notes (patient_id, institution_id, title, content)
      VALUES ($1,$2,$3,$4) RETURNING *`,
-    [req.params.id, req.user.institution_id, title, content || ""]
+    [req.params.id, req.user.institutionId, title, content || ""]
   );
   res.status(201).json(rows[0]);
 });
