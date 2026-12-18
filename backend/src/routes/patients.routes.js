@@ -245,5 +245,45 @@ router.delete("/:id", async (req, res) => {
     });
   }
 });
+// Detalhe do paciente
+router.get("/:id", async (req, res) => {
+  const { rows } = await pool.query(
+    "SELECT * FROM patients WHERE id=$1 AND institution_id=$2",
+    [req.params.id, req.user.institution_id]
+  );
+  if (!rows[0]) return res.status(404).json({ error: "Paciente não encontrado" });
+  res.json(rows[0]);
+});
 
+// Listar notas
+router.get("/:id/notes", async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT * FROM patient_notes
+     WHERE patient_id=$1 AND institution_id=$2
+     ORDER BY created_at DESC`,
+    [req.params.id, req.user.institution_id]
+  );
+  res.json(rows);
+});
+
+// Criar nota
+router.post("/:id/notes", async (req, res) => {
+  const { title, content } = req.body;
+  if (!title) return res.status(400).json({ error: "Título obrigatório" });
+  const { rows } = await pool.query(
+    `INSERT INTO patient_notes (patient_id, institution_id, title, content)
+     VALUES ($1,$2,$3,$4) RETURNING *`,
+    [req.params.id, req.user.institution_id, title, content || ""]
+  );
+  res.status(201).json(rows[0]);
+});
+
+// Apagar nota
+router.delete("/:id/notes/:noteId", async (req, res) => {
+  await pool.query(
+    "DELETE FROM patient_notes WHERE id=$1 AND patient_id=$2 AND institution_id=$3",
+    [req.params.noteId, req.params.id, req.user.institution_id]
+  );
+  res.json({ ok: true });
+});
 export default router;

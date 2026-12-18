@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../api";
 
 const VAZIO = {
@@ -205,7 +206,11 @@ export default function Pacientes() {
               {filtrados.map((p) => (
                 <li key={p.id || p.patient_code}>
                   <div>
-                    <strong>{p.full_name}</strong>
+                    <strong>
+                      <Link className="pac-link" to={`/pacientes/${p.id}`}>
+                        {p.full_name}
+                      </Link>
+                    </strong>
                     <span>{p.patient_code}</span>
                   </div>
                   <div className="pac-meta">
@@ -239,7 +244,7 @@ const css = `
 .pac-form h2 { margin: 0 0 4px; font-size: 1.15rem; }
 .pac-form label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 600; }
 .pac input, .pac select { padding: 10px 12px; border: 1px solid #c3d3d8; border-radius: 8px; font-size: 1rem; background: #fff; font-weight: 400; }
-.pac input:focus-visible, .pac select:focus-visible, .pac button:focus-visible { outline: 3px solid #1b7f8f; outline-offset: 1px; }
+.pac input:focus-visible, .pac select:focus-visible, .pac button:focus-visible, .pac-link:focus-visible { outline: 3px solid #1b7f8f; outline-offset: 1px; }
 .pac-form button { padding: 12px; border: 0; border-radius: 8px; background: #0f6b7a; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
 .pac-form button:disabled { opacity: .6; cursor: wait; }
 .pac-form .pac-cancelar { background: #fff; color: #17303a; border: 1px solid #c3d3d8; }
@@ -249,6 +254,8 @@ const css = `
 .pac-lista li > div:first-child { flex: 1; }
 .pac-lista li div { display: flex; flex-direction: column; gap: 2px; }
 .pac-lista li span { color: #5b7580; font-size: .88rem; }
+.pac-link { color: #0f6b7a; text-decoration: none; }
+.pac-link:hover { text-decoration: underline; }
 .pac-meta { text-align: right; }
 .pac-lista .pac-acoes { flex-direction: row; gap: 8px; }
 .pac-acoes button { padding: 6px 12px; border: 1px solid #c3d3d8; border-radius: 6px; background: #fff; color: #17303a; cursor: pointer; font-size: .85rem; }
