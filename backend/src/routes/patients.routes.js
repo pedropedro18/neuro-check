@@ -14,7 +14,7 @@ router.use(permitirRoles("admin", "professional"));
 const GENEROS = ["masculino", "feminino", "outro", "não informado"];
 
 const patientSchema = z.object({
-  patient_code: z.string().min(2).max(50),
+  patient_code: z.string().min(1).max(50),
   full_name: z.string().min(3).max(150),
   birth_date: z.string().date().optional().or(z.literal("")),
   gender: z.enum(GENEROS).optional()
@@ -250,7 +250,7 @@ router.get("/:id", async (req, res) => {
   console.log("user:", req.user, "param:", req.params.id);
   const { rows } = await pool.query(
     "SELECT * FROM patients WHERE id=$1 AND institution_id=$2",
-    [req.params.id, req.user.institution_id]
+    [req.params.id, req.user.institutionId]
   );
   if (!rows[0]) return res.status(404).json({ error: "Paciente não encontrado" });
   res.json(rows[0]);
@@ -262,7 +262,7 @@ router.get("/:id/notes", async (req, res) => {
     `SELECT * FROM patient_notes
      WHERE patient_id=$1 AND institution_id=$2
      ORDER BY created_at DESC`,
-    [req.params.id, req.user.institution_id]
+    [req.params.id, req.user.institutionId]
   );
   res.json(rows);
 });
@@ -283,7 +283,7 @@ router.post("/:id/notes", async (req, res) => {
 router.delete("/:id/notes/:noteId", async (req, res) => {
   await pool.query(
     "DELETE FROM patient_notes WHERE id=$1 AND patient_id=$2 AND institution_id=$3",
-    [req.params.noteId, req.params.id, req.user.institution_id]
+    [req.params.noteId, req.params.id, req.user.institutionId]
   );
   res.json({ ok: true });
 });
