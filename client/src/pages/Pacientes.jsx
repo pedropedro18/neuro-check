@@ -18,7 +18,7 @@ function idade(data) {
   let anos = hoje.getFullYear() - nasc.getFullYear();
   const m = hoje.getMonth() - nasc.getMonth();
   if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) anos--;
-  return `${anos} anos`;
+  return `${anos} anos;`
 }
 
 function msgErro(e, padrao) {
@@ -31,6 +31,7 @@ function msgErro(e, padrao) {
 export default function Pacientes() {
   const [pacientes, setPacientes] = useState([]);
   const [form, setForm] = useState(VAZIO);
+  const [editId, setEditId] = useState(null);
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [aGuardar, setAGuardar] = useState(false);
@@ -43,10 +44,10 @@ export default function Pacientes() {
     try {
       const { data } = await api.get("/api/patients");
       const lista = Array.isArray(data) ? data : data.pacientes || [];
-lista.sort((a, b) =>
-  a.patient_code.localeCompare(b.patient_code, undefined, { numeric: true })
-);
-setPacientes(lista);
+      lista.sort((a, b) =>
+        a.patient_code.localeCompare(b.patient_code, undefined, { numeric: true })
+      );
+      setPacientes(lista);
     } catch (e) {
       setErro(msgErro(e, "Não foi possível carregar os pacientes."));
     } finally {
@@ -68,14 +69,52 @@ setPacientes(lista);
     setErro("");
     setOk("");
     try {
-      await api.post("/api/patients", form);
-      setOk("Paciente registado.");
+      if (editId) {
+        await api.put(`/api/patients/${editId}`, form);
+        setOk("Paciente atualizado.");
+      } else {
+        await api.post("/api/patients", form);
+        setOk("Paciente registado.");
+      }
       setForm(VAZIO);
+      setEditId(null);
       carregar();
     } catch (e) {
       setErro(msgErro(e, "Não foi possível guardar o paciente."));
     } finally {
       setAGuardar(false);
+    }
+  }
+
+  function editar(p) {
+    setEditId(p.id);
+    setForm({
+      patient_code: p.patient_code,
+      full_name: p.full_name,
+      birth_date: p.birth_date ? p.birth_date.slice(0, 10) : "",
+      gender: p.gender || "não informado",
+    });
+    setOk("");
+    setErro("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelar() {
+    setEditId(null);
+    setForm(VAZIO);
+  }
+
+  async function remover(p) {
+    if (!window.confirm(`Remover o paciente ${p.full_name}?`)) return;
+    setErro("");
+    setOk("");
+    try {
+      await api.delete(`/api/patients/${p.id}`);
+      setOk("Paciente removido.");
+      if (editId === p.id) cancelar();
+      carregar();
+    } catch (e) {
+      setErro(msgErro(e, "Não foi possível remover o paciente."));
     }
   }
 
@@ -103,7 +142,7 @@ setPacientes(lista);
 
       <section className="pac-grid">
         <form className="pac-form" onSubmit={guardar}>
-          <h2>Novo paciente</h2>
+          <h2>{editId ? "Editar paciente" : "Novo paciente"}</h2>
 
           <label>
             Código do paciente
@@ -130,8 +169,18 @@ setPacientes(lista);
           </label>
 
           <button type="submit" disabled={aGuardar}>
-            {aGuardar ? "A guardar…" : "Registar paciente"}
+            {aGuardar
+              ? "A guardar…"
+              : editId
+              ? "Guardar alterações"
+              : "Registar paciente"}
           </button>
+
+          {editId && (
+            <button type="button" className="pac-cancelar" onClick={cancelar}>
+              Cancelar
+            </button>
+          )}
         </form>
 
         <div className="pac-lista">
@@ -163,6 +212,10 @@ setPacientes(lista);
                     <span>{idade(p.birth_date)}</span>
                     <span>{p.gender || "não informado"}</span>
                   </div>
+                  <div className="pac-acoes">
+                    <button type="button" onClick={() => editar(p)}>Editar</button>
+                    <button type="button" onClick={() => remover(p)}>Remover</button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -189,12 +242,20 @@ const css = `
 .pac input:focus-visible, .pac select:focus-visible, .pac button:focus-visible { outline: 3px solid #1b7f8f; outline-offset: 1px; }
 .pac-form button { padding: 12px; border: 0; border-radius: 8px; background: #0f6b7a; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
 .pac-form button:disabled { opacity: .6; cursor: wait; }
+.pac-form .pac-cancelar { background: #fff; color: #17303a; border: 1px solid #c3d3d8; }
 .pac-busca { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
 .pac-lista ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #dbe6e9; }
-.pac-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 1px solid #dbe6e9; }
+.pac-lista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 4px; border-bottom: 1px solid #dbe6e9; }
+.pac-lista li > div:first-child { flex: 1; }
 .pac-lista li div { display: flex; flex-direction: column; gap: 2px; }
 .pac-lista li span { color: #5b7580; font-size: .88rem; }
 .pac-meta { text-align: right; }
+.pac-lista .pac-acoes { flex-direction: row; gap: 8px; }
+.pac-acoes button { padding: 6px 12px; border: 1px solid #c3d3d8; border-radius: 6px; background: #fff; color: #17303a; cursor: pointer; font-size: .85rem; }
+.pac-acoes button:last-child { color: #8f2418; border-color: #e6b8b2; }
 .pac-vazio { color: #5b7580; padding: 24px 0; }
-@media (max-width: 760px) { .pac-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .pac-grid { grid-template-columns: 1fr; }
+  .pac-lista li { flex-wrap: wrap; }
+}
 `;

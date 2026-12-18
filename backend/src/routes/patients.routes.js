@@ -11,21 +11,42 @@ const router = Router();
 router.use(verificarToken);
 router.use(permitirRoles("admin", "professional"));
 
+const GENEROS = ["masculino", "feminino", "outro", "não informado"];
+
+const patientSchema = z.object({
+  patient_code: z.string().min(2).max(50),
+  full_name: z.string().min(3).max(150),
+  birth_date: z.string().date().optional().or(z.literal("")),
+  gender: z.enum(GENEROS).optional()
+});
+
+async function registarAuditoria(req, action, resourceId) {
+  await pool.query(
+    `INSERT INTO audit_logs (
+      institution_id,
+      user_id,
+      action,
+      resource,
+      resource_id
+    )
+    VALUES ($1, $2, $3, $4, $5)`,
+    [
+      req.user.institutionId,
+      req.user.userId,
+      action,
+      "PATIENT",
+      resourceId
+    ]
+  );
+}
+
+function dataNoFuturo(data) {
+  return data && data > new Date().toISOString().slice(0, 10);
+}
+
 // Registar paciente
 router.post("/", async (req, res) => {
-  const schema = z.object({
-    patient_code: z.string().min(2).max(50),
-    full_name: z.string().min(3).max(150),
-    birth_date: z.string().date().optional().or(z.literal("")),
-    gender: z.enum([
-      "masculino",
-      "feminino",
-      "outro",
-      "não informado"
-    ]).optional()
-  });
-
-  const validation = schema.safeParse(req.body);
+  const validation = patientSchema.safeParse(req.body);
 
   if (!validation.success) {
     return res.status(400).json({
@@ -33,12 +54,13 @@ router.post("/", async (req, res) => {
     });
   }
 
-  const {
-    patient_code,
-    full_name,
-    birth_date,
-    gender
-  } = validation.data;
+  const { patient_code, full_name, birth_date, gender } = validation.data;
+
+  if (dataNoFuturo(birth_date)) {
+    return res.status(400).json({
+      erro: "A data de nascimento não pode ser no futuro."
+    });
+  }
 
   try {
     const result = await pool.query(
@@ -64,23 +86,7 @@ router.post("/", async (req, res) => {
 
     const patient = result.rows[0];
 
-    await pool.query(
-      `INSERT INTO audit_logs (
-        institution_id,
-        user_id,
-        action,
-        resource,
-        resource_id
-      )
-      VALUES ($1, $2, $3, $4, $5)`,
-      [
-        req.user.institutionId,
-        req.user.userId,
-        "CREATE",
-        "PATIENT",
-        patient.id
-      ]
-    );
+    await registarAuditoria(req, "CREATE", patient.id);
 
     res.status(201).json({
       mensagem: "Paciente registado.",
@@ -102,14 +108,14 @@ router.post("/", async (req, res) => {
   }
 });
 
-// Consultar pacientes da instituição
+// Consultar pacientes ativos da instituição
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT id, patient_code, full_name,
               birth_date, gender, created_at
        FROM patients
-       WHERE institution_id = $1
+       WHERE institution_id = $1 AND active = true
        ORDER BY created_at DESC
        LIMIT 100`,
       [req.user.institutionId]
@@ -125,6 +131,117 @@ router.get("/", async (req, res) => {
 
     res.status(500).json({
       erro: "Erro ao consultar pacientes."
+    });
+  }
+});
+
+// Editar paciente
+router.put("/:id", async (req, res) => {
+  const validation = patientSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      erro: "Dados do paciente inválidos."
+    });
+  }
+
+  const { patient_code, full_name, birth_date, gender } = validation.data;
+
+  if (dataNoFuturo(birth_date)) {
+    return res.status(400).json({
+      erro: "A data de nascimento não pode ser no futuro."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE patients
+       SET patient_code = $1,
+           full_name = $2,
+           birth_date = $3,
+           gender = $4
+       WHERE id = $5
+         AND institution_id = $6
+         AND active = true
+       RETURNING id, patient_code, full_name`,
+      [
+        patient_code,
+        full_name,
+        birth_date || null,
+        gender || "não informado",
+        req.params.id,
+        req.user.institutionId
+      ]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        erro: "Paciente não encontrado."
+      });
+    }
+
+    await registarAuditoria(req, "UPDATE", result.rows[0].id);
+
+    res.json({
+      mensagem: "Paciente atualizado.",
+      paciente: result.rows[0]
+    });
+
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        erro: "Este código de paciente já existe."
+      });
+    }
+
+    if (error.code === "22P02") {
+      return res.status(400).json({
+        erro: "ID inválido."
+      });
+    }
+
+    console.error("Erro ao atualizar paciente:", error.code, error.message);
+
+    res.status(500).json({
+      erro: "Erro ao atualizar paciente."
+    });
+  }
+});
+
+// Remover paciente (marca como inativo)
+router.delete("/:id", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `UPDATE patients
+       SET active = false
+       WHERE id = $1
+         AND institution_id = $2
+         AND active = true
+       RETURNING id`,
+      [req.params.id, req.user.institutionId]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        erro: "Paciente não encontrado."
+      });
+    }
+
+    await registarAuditoria(req, "DELETE", result.rows[0].id);
+
+    res.json({ mensagem: "Paciente removido." });
+
+  } catch (error) {
+    if (error.code === "22P02") {
+      return res.status(400).json({
+        erro: "ID inválido."
+      });
+    }
+
+    console.error("Erro ao remover paciente:", error.code, error.message);
+
+    res.status(500).json({
+      erro: "Erro ao remover paciente."
     });
   }
 });
