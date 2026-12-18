@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 import { pool } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
@@ -13,18 +13,41 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173"
-}));
+const origensPermitidas = [
+  "https://neuro-check-mu.vercel.app",
+  "http://localhost:5173",
+  ...(process.env.FRONTEND_URL || "").split(",")
+]
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // pedidos sem origin (Postman, health checks) são permitidos
+      if (!origin || origensPermitidas.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+    optionsSuccessStatus: 204
+  })
+);
 
 app.use(express.json({ limit: "20kb" }));
 
-app.use("/api", rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 100,
-  standardHeaders: true,
-  legacyHeaders: false
-}));
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: true,
+    legacyHeaders: false
+  })
+);
 
 app.get("/", (req, res) => {
   res.json({
