@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../services/api"; // AJUSTA: copia o import do Pacientes.jsx
+import api from "../api"; // AJUSTA: copia o import do Pacientes.jsx
 
 export default function Consultas() {
   const [pacientes, setPacientes] = useState([]);
