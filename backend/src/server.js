@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-
+import appoinmentsRoutes from "./routes/appointments.routes.js"
 import { pool } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
@@ -72,7 +72,7 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
-app.use("/api/appointments", authRoutes, appoinmentsRoutes);
+app.use("/api/appointments", auth, appoinmentsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);
 
