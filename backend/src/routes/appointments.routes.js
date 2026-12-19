@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { z } from "zod";
-import pool from "../db.js"; // ajusta ao teu import
+import { pool } from "../config/database.js";
+import { verificarToken } from "../middleware/auth.js";
 
 const router = Router();
-
+router.use(verificarToken);
 const schema = z.object({
   patient_id: z.coerce.number().int(),
   scheduled_at: z.string().datetime({ offset: true }),
