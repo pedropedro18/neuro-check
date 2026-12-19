@@ -72,7 +72,7 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
-
+app.use("/api/appointments", authRoutes, appoinmentsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);
 
