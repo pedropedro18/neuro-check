@@ -19,7 +19,7 @@ function idade(data) {
   let anos = hoje.getFullYear() - nasc.getFullYear();
   const m = hoje.getMonth() - nasc.getMonth();
   if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) anos--;
-  return `${anos} anos;`
+  return `${anos} anos`;
 }
 
 function msgErro(e, padrao) {
