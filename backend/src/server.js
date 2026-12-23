@@ -4,9 +4,10 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import appoinmentsRoutes from "./routes/appointments.routes.js"
-import { pool } from "./config/database.js";
+import { pool } from "../config/database.js";
 import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
+import { verificationToken, permitirRoles } from "../middlewar/auth.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -75,7 +76,7 @@ app.get("/api/health", async (req, res) => {
 app.use("/api/appointments", appoinmentsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);
-
+app.use("/api/consultas", appoinmentsRoutes);
 app.use((req, res) => {
   res.status(404).json({
     erro: "Rota não encontrada."

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api";
+import Consultas from "../components/Consultas";
 
 export default function PacienteDetalhe() {
   const { id } = useParams();
@@ -68,6 +69,7 @@ export default function PacienteDetalhe() {
         Código: {paciente.patient_code} | Género: {paciente.gender} | Nascimento:{" "}
         {String(paciente.birth_date).slice(0, 10)}
       </p>
+      <Consultas pacienteId={paciente.id} />
 
       <h2>Nova nota</h2>
       <form

@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { z } from "zod";
 import { pool } from "../config/database.js";
-import { verificarToken } from "../middleware/auth.js";
+import { verificarToken, permitirRoles } from "../middleware/auth.js";
 
 const router = Router();
 router.use(verificarToken);
+router.use(permitirRoles("admin", "professional"));
+
 const schema = z.object({
   patient_id: z.coerce.number().int(),
   scheduled_at: z.string().datetime({ offset: true }),
@@ -17,7 +19,8 @@ router.get("/", async (req, res) => {
     const { rows } = await pool.query(
       `SELECT a.*, p.full_name FROM appointments a
        JOIN patients p ON p.id = a.patient_id
-       WHERE a.institution_id = $1 AND a.scheduled_at >= now() - interval '1 day'
+       WHERE a.institution_id = $1 AND p.active = true
+         AND a.scheduled_at >= now() - interval '1 day'
        ORDER BY a.scheduled_at`,
       [req.user.institutionId]
     );
@@ -33,9 +36,12 @@ router.post("/", async (req, res) => {
   const v = schema.safeParse(req.body);
   if (!v.success) return res.status(400).json({ error: "Dados inválidos" });
   const { patient_id, scheduled_at, reason } = v.data;
+  if (new Date(scheduled_at) < new Date())
+    return res.status(400).json({ error: "A data já passou" });
+
   try {
     const p = await pool.query(
-      "SELECT 1 FROM patients WHERE id=$1 AND institution_id=$2",
+      "SELECT 1 FROM patients WHERE id=$1 AND institution_id=$2 AND active=true",
       [patient_id, req.user.institutionId]
     );
     if (!p.rows[0]) return res.status(404).json({ error: "Paciente não encontrado" });
