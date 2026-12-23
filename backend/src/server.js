@@ -7,7 +7,7 @@ import appoinmentsRoutes from "./routes/appointments.routes.js"
 import { pool } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
-import { verificationToken, permitirRoles } from "./middlewar/auth.js";
+import { verificationToken, permitirRoles } from "./middleware/auth.js";
 
 const app = express();
 app.set("trust proxy", 1);
