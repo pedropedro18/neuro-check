@@ -4,7 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import appoinmentsRoutes from "./routes/appointments.routes.js"
-import { pool } from "../config/database.js";
+import { pool } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
 import { verificationToken, permitirRoles } from "../middlewar/auth.js";
