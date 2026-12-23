@@ -8,7 +8,9 @@ export default function PacienteDetalhe() {
   const [notas, setNotas] = useState([]);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [erro, setErro] = useState("");
+  const [erro, setErro] = useState(""); // erro ao carregar a página
+  const [erroNota, setErroNota] = useState(""); // erro ao guardar/apagar
+  const [aGuardar, setAGuardar] = useState(false);
 
   async function carregar() {
     try {
@@ -18,6 +20,7 @@ export default function PacienteDetalhe() {
       ]);
       setPaciente(p.data);
       setNotas(n.data);
+      setErro("");
     } catch {
       setErro("Não foi possível carregar o paciente.");
     }
@@ -29,20 +32,29 @@ export default function PacienteDetalhe() {
 
   async function adicionar(e) {
     e.preventDefault();
+    setErroNota("");
+    setAGuardar(true);
     try {
       await api.post(`/api/patients/${id}/notes`, { title, content });
       setTitle("");
       setContent("");
-      carregar();
+      await carregar();
     } catch {
-      setErro("Erro ao guardar a nota.");
+      setErroNota("Erro ao guardar a nota.");
+    } finally {
+      setAGuardar(false);
     }
   }
 
   async function apagar(noteId) {
     if (!window.confirm("Apagar esta nota?")) return;
-    await api.delete(`/api/patients/${id}/notes/${noteId}`);
-    carregar();
+    setErroNota("");
+    try {
+      await api.delete(`/api/patients/${id}/notes/${noteId}`);
+      await carregar();
+    } catch {
+      setErroNota("Erro ao apagar a nota.");
+    }
   }
 
   if (erro) return <p>{erro}</p>;
@@ -74,15 +86,18 @@ export default function PacienteDetalhe() {
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
-        <button type="submit">Guardar nota</button>
+        <button type="submit" disabled={aGuardar}>
+          {aGuardar ? "A guardar..." : "Guardar nota"}
+        </button>
       </form>
+      {erroNota && <p style={{ color: "crimson" }}>{erroNota}</p>}
 
       <h2>Notas ({notas.length})</h2>
       {notas.map((n) => (
         <div key={n.id} style={{ borderBottom: "1px solid #ddd", padding: "10px 0" }}>
           <strong>{n.title}</strong>{" "}
           <small>{new Date(n.created_at).toLocaleString("pt-PT")}</small>
-          <p>{n.content}</p>
+          <p style={{ whiteSpace: "pre-wrap" }}>{n.content}</p>
           <button onClick={() => apagar(n.id)}>Apagar</button>
         </div>
       ))}
