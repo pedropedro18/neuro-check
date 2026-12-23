@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api"; // AJUSTA: copia o import do Pacientes.jsx
+import api from "../api";
+
+const mensagemErro = (e, alternativa) =>
+  e.response?.data?.erro || e.response?.data?.error || alternativa;
 
 export default function Consultas() {
   const [pacientes, setPacientes] = useState([]);
@@ -11,13 +14,14 @@ export default function Consultas() {
   async function carregar() {
     try {
       const [p, c] = await Promise.all([
-        api.get("/patients"),
-        api.get("/appointments"),
+        api.get("/api/patients"),
+        api.get("/api/appointments"),
       ]);
       setPacientes(p.data.pacientes || []);
       setConsultas(c.data || []);
+      setErro("");
     } catch (e) {
-      setErro(e.response?.data?.error || "Erro ao carregar dados.");
+      setErro(mensagemErro(e, "Erro ao carregar dados."));
     }
   }
 
@@ -29,7 +33,7 @@ export default function Consultas() {
     e.preventDefault();
     setErro("");
     try {
-      await api.post("/appointments", {
+      await api.post("/api/appointments", {
         patient_id: Number(form.patient_id),
         scheduled_at: new Date(form.quando).toISOString(),
         reason: form.reason,
@@ -37,16 +41,17 @@ export default function Consultas() {
       setForm({ patient_id: "", quando: "", reason: "" });
       carregar();
     } catch (e) {
-      setErro(e.response?.data?.error || "Erro ao marcar consulta.");
+      setErro(mensagemErro(e, "Erro ao marcar consulta."));
     }
   }
 
   async function mudarEstado(id, status) {
+    setErro("");
     try {
-      await api.patch(`/appointments/${id}`, { status });
+      await api.patch(`/api/appointments/${id}`, { status });
       carregar();
     } catch (e) {
-      setErro(e.response?.data?.error || "Erro ao atualizar.");
+      setErro(mensagemErro(e, "Erro ao atualizar."));
     }
   }
 
