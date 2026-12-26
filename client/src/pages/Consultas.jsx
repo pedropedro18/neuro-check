@@ -5,7 +5,7 @@ import api from "../api";
 const mensagemErro = (e, alternativa) =>
   e.response?.data?.erro || e.response?.data?.error || alternativa;
 
-export default function Consultas() {
+export default function Consultas({ pacienteId }) {
   const [pacientes, setPacientes] = useState([]);
   const [consultas, setConsultas] = useState([]);
   const [form, setForm] = useState({ patient_id: "", quando: "", reason: "" });
@@ -34,7 +34,7 @@ export default function Consultas() {
     setErro("");
     try {
       await api.post("/api/appointments", {
-        patient_id: Number(form.patient_id),
+        patient_id: Number(pacienteId || form.patient_id),
         scheduled_at: new Date(form.quando).toISOString(),
         reason: form.reason,
       });
@@ -55,25 +55,37 @@ export default function Consultas() {
     }
   }
 
+  const lista = pacienteId
+    ? consultas.filter((c) => String(c.patient_id) === String(pacienteId))
+    : consultas;
+
   return (
-    <div style={{ maxWidth: 700, margin: "0 auto", padding: 16 }}>
-      <Link to="/pacientes">← Voltar</Link>
-      <h1>Consultas</h1>
+    <div
+      style={
+        pacienteId
+          ? { marginTop: 24 }
+          : { maxWidth: 700, margin: "0 auto", padding: 16 }
+      }
+    >
+      {!pacienteId && <Link to="/pacientes">← Voltar</Link>}
+      {pacienteId ? <h2>Consultas</h2> : <h1>Consultas</h1>}
       {erro && <p style={{ color: "crimson" }}>{erro}</p>}
 
       <form onSubmit={marcar} style={{ display: "grid", gap: 8 }}>
-        <select
-          required
-          value={form.patient_id}
-          onChange={(e) => setForm({ ...form, patient_id: e.target.value })}
-        >
-          <option value="">Escolher paciente</option>
-          {pacientes.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.patient_code} - {p.full_name}
-            </option>
-          ))}
-        </select>
+        {!pacienteId && (
+          <select
+            required
+            value={form.patient_id}
+            onChange={(e) => setForm({ ...form, patient_id: e.target.value })}
+          >
+            <option value="">Escolher paciente</option>
+            {pacientes.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.patient_code} - {p.full_name}
+              </option>
+            ))}
+          </select>
+        )}
         <input
           type="datetime-local"
           required
@@ -89,8 +101,8 @@ export default function Consultas() {
         <button type="submit">Marcar consulta</button>
       </form>
 
-      <h2>Próximas ({consultas.length})</h2>
-      {consultas.map((c) => (
+      <h2>Próximas ({lista.length})</h2>
+      {lista.map((c) => (
         <div key={c.id} style={{ borderBottom: "1px solid #ccc", padding: 8 }}>
           <strong>{c.full_name}</strong>
           <div>
