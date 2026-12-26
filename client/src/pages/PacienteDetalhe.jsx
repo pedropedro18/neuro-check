@@ -2,7 +2,7 @@
 import { useParams, Link } from "react-router-dom";
 import api from "../api";
 import Consultas from "./Consultas";
-import DoresDeCabeca from "./DoresDecabeca";
+import DoresDeCabeca from "./DoresDeCabeca";
 
 export default function PacienteDetalhe() {
   const { id } = useParams();
