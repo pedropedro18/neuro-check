@@ -7,6 +7,7 @@ const VAZIO = {
   full_name: "",
   birth_date: "",
   gender: "não informado",
+  phone: "",
 };
 
 const GENEROS = ["masculino", "feminino", "outro", "não informado"];
@@ -94,6 +95,7 @@ export default function Pacientes() {
       full_name: p.full_name,
       birth_date: p.birth_date ? p.birth_date.slice(0, 10) : "",
       gender: p.gender || "não informado",
+      phone: p.phone || "",
     });
     setOk("");
     setErro("");
@@ -125,7 +127,8 @@ export default function Pacientes() {
     return pacientes.filter(
       (p) =>
         p.full_name?.toLowerCase().includes(t) ||
-        p.patient_code?.toLowerCase().includes(t)
+        p.patient_code?.toLowerCase().includes(t) ||
+        p.phone?.includes(t)
     );
   }, [pacientes, busca]);
 
@@ -169,6 +172,17 @@ export default function Pacientes() {
             </select>
           </label>
 
+          <label>
+            Contacto
+            <input
+              type="tel"
+              name="phone"
+              value={form.phone}
+              onChange={alterar}
+              placeholder="9XX XXX XXX"
+            />
+          </label>
+
           <button type="submit" disabled={aGuardar}>
             {aGuardar
               ? "A guardar…"
@@ -188,7 +202,7 @@ export default function Pacientes() {
           <input
             className="pac-busca"
             type="search"
-            placeholder="Procurar por nome ou código"
+            placeholder="Procurar por nome, código ou contacto"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
@@ -212,6 +226,14 @@ export default function Pacientes() {
                       </Link>
                     </strong>
                     <span>{p.patient_code}</span>
+                    <span>
+                      Contacto:{" "}
+                      {p.phone ? (
+                        <a className="pac-link" href={`tel:+${p.phone}`}>+{p.phone}</a>
+                      ) : (
+                        "—"
+                      )}
+                    </span>
                   </div>
                   <div className="pac-meta">
                     <span>{idade(p.birth_date)}</span>
