@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import "./FilaEspera.css";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API = "https://neuro-check.onrender.com";
 
 async function pedir(caminho, method = "GET", body) {
   const r = await fetch(API + caminho, {
@@ -9,7 +9,7 @@ async function pedir(caminho, method = "GET", body) {
     headers: {
       "Content-Type": "application/json",
       // ajuste se o Login.jsx guardar o token com outro nome
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: body && JSON.stringify(body),
   });
