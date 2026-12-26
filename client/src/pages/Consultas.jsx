@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
+import { APP } from "../config";
 
 const mensagemErro = (e, alternativa) =>
   e.response?.data?.erro || e.response?.data?.error || alternativa;
@@ -86,7 +87,7 @@ export default function Consultas({ pacienteId }) {
       }
     >
       {!pacienteId && <Link to="/pacientes">← Voltar</Link>}
-      {pacienteId ? <h2>Consultas</h2> : <h1>Consultas</h1>}
+      {pacienteId ? <h2>Consultas</h2> : <h1><APP></APP></h1>}
       {erro && <p style={{ color: "crimson" }}>{erro}</p>}
 
       <form onSubmit={marcar} style={{ display: "grid", gap: 8 }}>
@@ -121,7 +122,7 @@ export default function Consultas({ pacienteId }) {
 
       {[
         ["Próximas", proximas],
-        ["Histórico", historico],
+        ["Consultas anteriores", historico],
       ].map(([titulo, itens]) => (
         <section key={titulo}>
           <h2>

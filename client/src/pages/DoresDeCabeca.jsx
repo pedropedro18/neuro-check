@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api";
+import { APP } from "../config";
 
 const vazio = { data: "", intensidade: 5, duracaoHoras: "", localizacao: "", observacoes: "" };
 
@@ -74,7 +75,7 @@ function Registos({ patientId }) {
 
   return (
     <section>
-      <h2>Dores de cabeça</h2>
+      <h2><APP></APP></h2>
       <Grafico registos={lista} />
 
      <style>{`

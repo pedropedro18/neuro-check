@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
+import { APP } from "../config";
 
 const VAZIO = {
   patient_code: "",
@@ -146,7 +147,7 @@ export default function Pacientes() {
 
       <section className="pac-grid">
         <form className="pac-form" onSubmit={guardar}>
-          <h2>{editId ? "Editar paciente" : "Novo paciente"}</h2>
+          <h2>APP - {editId ? "Editar paciente" : "Novo paciente"}</h2>
 
           <label>
             Código do paciente

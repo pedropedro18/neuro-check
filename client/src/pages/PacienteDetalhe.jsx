@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import api from "../api";
 import Consultas from "./Consultas";
 import DoresDeCabeca from "./DoresDeCabeca";
+import { APP } from "../config";
 
 export default function PacienteDetalhe() {
   const { id } = useParams();
@@ -71,7 +72,7 @@ export default function PacienteDetalhe() {
         {String(paciente.birth_date).slice(0, 10)}
       </p>
 
-      <h2>Nova nota</h2>
+      <h2>Nova nota do {APP.Pessoa.toLowerCase()}</h2>
       <form
         onSubmit={adicionar}
         style={{ display: "flex", flexDirection: "column", gap: 8 }}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import { APP } from "../config";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -27,7 +28,7 @@ export default function Login() {
 
   return (
     <div style={{ maxWidth: 360, margin: "80px auto", padding: 16 }}>
-      <h1>GestAgenda</h1>
+      <h1>{APP.nome}</h1>
       <form onSubmit={handleSubmit}>
         <input
           type="email"
