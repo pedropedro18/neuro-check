@@ -77,29 +77,38 @@ function Registos({ patientId }) {
       <h2>Dores de cabeça</h2>
       <Grafico registos={lista} />
 
-      <form onSubmit={guardar} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <label>
-          Data <input type="date" name="data" value={form.data} onChange={mudar} required />
-        </label>
-        <label>
-          Intensidade: {form.intensidade}{" "}
-          <input type="range" name="intensidade" min="0" max="10" value={form.intensidade} onChange={mudar} />
-        </label>
-        <label>
-          Duração (horas){" "}
-          <input type="number" name="duracaoHoras" min="0" step="0.5" value={form.duracaoHoras} onChange={mudar} />
-        </label>
-        <label>
-          Localização <input name="localizacao" value={form.localizacao} onChange={mudar} />
-        </label>
-        <label>
-          Observações <textarea name="observacoes" value={form.observacoes} onChange={mudar} />
-        </label>
-        <button type="submit" disabled={aGuardar || aCarregar}>
-          {aGuardar ? "A guardar..." : "Guardar registo"}
-        </button>
-      </form>
+     <style>{`
+  body { background: #eef3f4; color: #17313a; font-family: system-ui, sans-serif; padding: 16px; }
+  .registo-form, .registo-form ~ ul { box-sizing: border-box; max-width: 480px; margin: 16px auto; }
+  .registo-form { display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #fff; border-radius: 12px; }
+  .registo-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+  .registo-form input, .registo-form textarea { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; border: 1px solid #9fb6bc; border-radius: 8px; }
+  .registo-form input[type="range"] { padding: 0; accent-color: #0f6e78; }
+  .registo-form button { padding: 12px; font: inherit; font-weight: 600; color: #fff; background: #0f6e78; border: 0; border-radius: 8px; cursor: pointer; }
+  .registo-form ~ ul { padding: 0; list-style: none; }
+  .registo-form ~ ul li { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; padding: 12px; background: #fff; border-radius: 8px; }
+`}</style>
 
+<form onSubmit={guardar} className="registo-form">
+  <label>
+    Data <input type="date" name="data" value={form.data} onChange={mudar} required />
+  </label>
+  <label>
+    Intensidade: {form.intensidade}{" "}
+    <input type="range" name="intensidade" min="0" max="10" value={form.intensidade} onChange={mudar} />
+  </label>
+  <label>
+    Duração (horas){" "}
+    <input type="number" name="duracaoHoras" min="0" step="0.5" value={form.duracaoHoras} onChange={mudar} />
+  </label>
+  <label>
+    Localização <input name="localizacao" value={form.localizacao} onChange={mudar} />
+  </label>
+  <label>
+    Observações <textarea name="observacoes" value={form.observacoes} onChange={mudar} />
+  </label>
+  <button type="submit">Guardar registo</button>
+</form>
       {erro && <p role="alert" style={{ color: "crimson" }}>{erro}</p>}
 
       {aCarregar ? (
