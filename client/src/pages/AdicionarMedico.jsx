@@ -2,6 +2,15 @@ import { useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+function lerRole() {
+  try {
+    const t = localStorage.getItem("token").split(".")[1];
+    return JSON.parse(atob(t.replace(/-/g, "+").replace(/_/g, "/"))).role;
+  } catch {
+    return "";
+  }
+}
+
 export default function AdicionarMedico() {
   const [msg, setMsg] = useState("");
 
@@ -26,12 +35,23 @@ export default function AdicionarMedico() {
     }
   }
 
+  if (lerRole() !== "admin") return null;
+
   return (
-    <form onSubmit={guardar}>
-      <h1>Adicionar médico</h1>
-      <input name="full_name" placeholder="Nome completo" required />
+    <form
+      onSubmit={guardar}
+      style={{ display: "grid", gap: 12, maxWidth: 360, padding: 16 }}
+    >
+      <h2>Adicionar médico</h2>
+      <input name="full_name" placeholder="Nome completo" minLength={3} required />
       <input name="email" type="email" placeholder="Email" required />
-      <input name="password" type="password" placeholder="Senha (mínimo 12)" minLength={12} required />
+      <input
+        name="password"
+        type="password"
+        placeholder="Senha (mínimo 12)"
+        minLength={12}
+        required
+      />
       <button>Criar conta</button>
       <p role="status">{msg}</p>
     </form>
