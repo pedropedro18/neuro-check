@@ -27,7 +27,7 @@ export default function Login() {
 
   return (
     <div style={{ maxWidth: 360, margin: "80px auto", padding: 16 }}>
-      <h1>NeuroCheck AI</h1>
+      <h1>GestAgenda</h1>
       <form onSubmit={handleSubmit}>
         <input
           type="email"
