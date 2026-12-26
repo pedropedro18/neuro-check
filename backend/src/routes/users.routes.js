@@ -8,7 +8,7 @@ const router = Router();
 
 const schema = z.object({
   full_name: z.string().trim().min(3).max(150),
-  email: z.string().toLowerCase().pipe(z.$brand.email()),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(12).max(128),
 });
 
