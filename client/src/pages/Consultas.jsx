@@ -5,6 +5,13 @@ import api from "../api";
 const mensagemErro = (e, alternativa) =>
   e.response?.data?.erro || e.response?.data?.error || alternativa;
 
+const linkLembrete = (c) => {
+  const texto = `Olá! Lembramos a consulta de ${c.full_name} marcada para ${new Date(
+    c.scheduled_at
+  ).toLocaleString("pt-PT")}.`;
+  return `https://wa.me/?text=${encodeURIComponent(texto)}`;
+};
+
 export default function Consultas({ pacienteId }) {
   const [pacientes, setPacientes] = useState([]);
   const [consultas, setConsultas] = useState([]);
@@ -130,6 +137,13 @@ export default function Consultas({ pacienteId }) {
                 {new Date(c.scheduled_at).toLocaleString("pt-PT")} · {c.status}
               </div>
               {c.reason && <div>{c.reason}</div>}
+              {eProxima(c) && (
+                <div>
+                  <a href={linkLembrete(c)} target="_blank" rel="noreferrer">
+                    📲 Enviar lembrete
+                  </a>
+                </div>
+              )}
               {c.status === "agendada" && (
                 <>
                   <button onClick={() => mudarEstado(c.id, "realizada")}>
