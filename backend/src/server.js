@@ -9,7 +9,7 @@ import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
 import { verificarToken, permitirRoles } from "./middleware/auth.js";
 import headachesRoutes from "./routes/headaches.routes.js";
-import queueRoutes from "./routes/queue.routesjs";
+import queueRoutes from "./routes/queue.routes.js";
 import usersRoutes from "./routes/users.routes.js";
 
 const app = express();
