@@ -2,6 +2,8 @@
 import { useParams, Link } from "react-router-dom";
 import api from "../api";
 import Consultas from "./Consultas";
+import DoresDeCabeca from "./DoresDecabeca";
+
 export default function PacienteDetalhe() {
   const { id } = useParams();
   const [paciente, setPaciente] = useState(null);
@@ -101,7 +103,9 @@ export default function PacienteDetalhe() {
           <button onClick={() => apagar(n.id)}>Apagar</button>
         </div>
       ))}
+
       <Consultas pacienteId={id} />
+      <DoresDeCabeca patientId={id} />
     </main>
   );
 }
