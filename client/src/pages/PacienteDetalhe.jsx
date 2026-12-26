@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api";
-import Consultas from ".Consultas";
+import Consultas from "./Consultas";
 export default function PacienteDetalhe() {
   const { id } = useParams();
   const [paciente, setPaciente] = useState(null);
