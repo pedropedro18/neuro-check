@@ -147,7 +147,7 @@ export default function Pacientes() {
 
       <section className="pac-grid">
         <form className="pac-form" onSubmit={guardar}>
-          <h2> {editId ? "Editar paciente" : "Novo paciente"}</h2>
+          <h2>{editId ? "Editar paciente" : "Novo paciente"}</h2>
 
           <label>
             Código do paciente

@@ -75,7 +75,7 @@ function Registos({ patientId }) {
 
   return (
     <section>
-      <h2><APP></APP></h2>
+      <h2>Dores de cabeça</h2>
       <Grafico registos={lista} />
 
      <style>{`

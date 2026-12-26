@@ -87,7 +87,7 @@ export default function Consultas({ pacienteId }) {
       }
     >
       {!pacienteId && <Link to="/pacientes">← Voltar</Link>}
-      {pacienteId ? <h2>Consultas</h2> : <h1><APP></APP></h1>}
+      {pacienteId ? <h2>Consultas</h2> : <h1>Consultas</h1>}
       {erro && <p style={{ color: "crimson" }}>{erro}</p>}
 
       <form onSubmit={marcar} style={{ display: "grid", gap: 8 }}>
