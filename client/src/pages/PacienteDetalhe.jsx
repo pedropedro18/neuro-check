@@ -72,7 +72,8 @@ export default function PacienteDetalhe() {
         {String(paciente.birth_date).slice(0, 10)}
       </p>
 
-      <h2>Nova nota do {APP.Pessoa.toLowerCase()}</h2>
+      <h2>Nova nota do 
+        {APP.pessoa.toLowerCase()}</h2>
       <form
         onSubmit={adicionar}
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
