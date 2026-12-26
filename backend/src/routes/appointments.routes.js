@@ -36,7 +36,8 @@ router.post("/", async (req, res) => {
   const v = schema.safeParse(req.body);
   if (!v.success) return res.status(400).json({ error: "Dados inválidos" });
   const { patient_id, scheduled_at, reason } = v.data;
-  if (new Date(scheduled_at) < new Date())
+const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Luanda" });
+  if (new Date(scheduled_at) < new Date(`${hoje}T00:00:00+01:00`))
     return res.status(400).json({ error: "A data já passou" });
 
   try {
