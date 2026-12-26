@@ -10,7 +10,7 @@ import AdicionarMedico from "./pages/AdicionarMedico";
 
 function lerRole() {
   try {
-    const t = localStorage.getItem("token").split(".")[1];
+    const t = sessionStorage.getItem("token").split(".")[1];
     return JSON.parse(atob(t.replace(/-/g, "+").replace(/_/g, "/"))).role;
   } catch {
     return "";
@@ -19,10 +19,10 @@ function lerRole() {
 
 function Painel() {
   const navigate = useNavigate();
-  if (!localStorage.getItem("token")) return <Navigate to="/login" replace />;
+  if (!ssessionStorage.getItem("token")) return <Navigate to="/login" replace />;
 
   function sair() {
-    localStorage.removeItem("token");
+    ssessionStorage.removeItem("token");
     navigate("/login");
   }
 
