@@ -59,6 +59,17 @@ export default function Consultas({ pacienteId }) {
     ? consultas.filter((c) => String(c.patient_id) === String(pacienteId))
     : consultas;
 
+  const eProxima = (c) =>
+    c.status === "agendada" && new Date(c.scheduled_at) >= new Date();
+
+  const proximas = lista
+    .filter(eProxima)
+    .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+
+  const historico = lista
+    .filter((c) => !eProxima(c))
+    .sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
+
   return (
     <div
       style={
@@ -101,25 +112,37 @@ export default function Consultas({ pacienteId }) {
         <button type="submit">Marcar consulta</button>
       </form>
 
-      <h2>Próximas ({lista.length})</h2>
-      {lista.map((c) => (
-        <div key={c.id} style={{ borderBottom: "1px solid #ccc", padding: 8 }}>
-          <strong>{c.full_name}</strong>
-          <div>
-            {new Date(c.scheduled_at).toLocaleString("pt-PT")} · {c.status}
-          </div>
-          {c.reason && <div>{c.reason}</div>}
-          {c.status === "agendada" && (
-            <>
-              <button onClick={() => mudarEstado(c.id, "realizada")}>
-                Realizada
-              </button>{" "}
-              <button onClick={() => mudarEstado(c.id, "cancelada")}>
-                Cancelar
-              </button>
-            </>
-          )}
-        </div>
+      {[
+        ["Próximas", proximas],
+        ["Histórico", historico],
+      ].map(([titulo, itens]) => (
+        <section key={titulo}>
+          <h2>
+            {titulo} ({itens.length})
+          </h2>
+          {itens.map((c) => (
+            <div
+              key={c.id}
+              style={{ borderBottom: "1px solid #ccc", padding: 8 }}
+            >
+              <strong>{c.full_name}</strong>
+              <div>
+                {new Date(c.scheduled_at).toLocaleString("pt-PT")} · {c.status}
+              </div>
+              {c.reason && <div>{c.reason}</div>}
+              {c.status === "agendada" && (
+                <>
+                  <button onClick={() => mudarEstado(c.id, "realizada")}>
+                    Realizada
+                  </button>{" "}
+                  <button onClick={() => mudarEstado(c.id, "cancelada")}>
+                    Cancelar
+                  </button>
+                </>
+              )}
+            </div>
+          ))}
+        </section>
       ))}
     </div>
   );
