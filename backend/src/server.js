@@ -3,13 +3,14 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-import appoinmentsRoutes from "./routes/appointments.routes.js"
+import appoinmentsRoutes from "./routes/appointments.routes.js";
 import { pool } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
 import { verificarToken, permitirRoles } from "./middleware/auth.js";
 import headachesRoutes from "./routes/headaches.routes.js";
-import queueRoutes from "./routes/queue.routesjs"
+import queueRoutes from "./routes/queue.routesjs";
+import usersRoutes from "./routes/users.routes.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -81,6 +82,7 @@ app.use("/api/patients", patientRoutes);
 app.use("/api/consultas", appoinmentsRoutes);
 app.use("/api/headaches", headachesRoutes);
 app.use("/api/fila", queueRoutes);
+app.use("/api/users", usersRoutes);
 app.use((req, res) => {
   res.status(404).json({
     erro: "Rota não encontrada."

@@ -4,6 +4,7 @@ import Pacientes from "./pages/Pacientes.jsx";
 import PacienteDetalhe from "./pages/PacienteDetalhe.jsx";
 import Consultas from "./pages/Consultas.jsx";
 import FilaEspera from "./pages/FilaEspera";
+ import AdicionarMedico from "./pages/AdicionarMedico";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
       <Route path="/pacientes/:id" element={<PacienteDetalhe />} />
       <Route path="/consultas" element={<Consultas />} />
       <Route path="/fila" element={<FilaEspera />} />
+      <Route path="/medicos" element={<AdicionarMedico />} />
     </Routes>
   );
 }
