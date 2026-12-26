@@ -9,6 +9,7 @@ import authRoutes from "./routes/auth.routes.js";
 import patientRoutes from "./routes/patients.routes.js";
 import { verificarToken, permitirRoles } from "./middleware/auth.js";
 import headachesRoutes from "./routes/headaches.routes.js";
+import queueRoutes from "./routes/queue.routesjs"
 
 const app = express();
 app.set("trust proxy", 1);
@@ -79,6 +80,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/consultas", appoinmentsRoutes);
 app.use("/api/headaches", headachesRoutes);
+app.use("/api/fila", queueRoutes);
 app.use((req, res) => {
   res.status(404).json({
     erro: "Rota não encontrada."

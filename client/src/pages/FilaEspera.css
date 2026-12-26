@@ -1,0 +1,13 @@
+.fila { max-width: 36rem; margin: 0 auto; padding: 1rem; text-align: left; }
+.fila ul, .fila ol { list-style: none; padding: 0; }
+.fila li { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between;
+  align-items: center; padding: .75rem 0; border-bottom: 1px solid #8884; }
+.fila li small { display: block; opacity: .75; }
+.fila button { min-height: 44px; padding: 0 1rem; margin-left: .5rem; border-radius: 6px;
+  border: 1px solid #0f766e; background: transparent; color: inherit; cursor: pointer; }
+.fila button:disabled { opacity: .45; cursor: default; }
+.fila button.chamar { width: 100%; margin: 0; background: #0f766e; color: #fff; font-size: 1.1rem; }
+.fila button.alerta { border-color: #dc2626; }
+.fila li.urgente { border-left: 4px solid #dc2626; padding-left: .75rem; }
+.fila .atual span { font-size: 1.3rem; font-weight: 600; }
+.fila .erro { color: #dc2626; }

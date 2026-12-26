@@ -3,6 +3,7 @@ import Login from "./pages/Login.jsx";
 import Pacientes from "./pages/Pacientes.jsx";
 import PacienteDetalhe from "./pages/PacienteDetalhe.jsx";
 import Consultas from "./pages/Consultas.jsx";
+import FilaEspera from "./pages/FilaEspera";
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
       <Route path="*" element={<Navigate to="/login" />} />
       <Route path="/pacientes/:id" element={<PacienteDetalhe />} />
       <Route path="/consultas" element={<Consultas />} />
+      <Route path="/fila" element={<FilaEspera />} />
     </Routes>
   );
 }
