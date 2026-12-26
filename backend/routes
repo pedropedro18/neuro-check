@@ -1,0 +1,65 @@
+import { Router } from "express";
+import { pool } from "../config/database.js";
+import { verificarToken, permitirRoles } from "../middleware/auth.js";
+
+const router = Router();
+const ROLES = ["admin", "medico"]; // ajustar aos seus perfis
+
+router.use(verificarToken, permitirRoles(...ROLES));
+
+function falha(res, err) {
+  if (err.code === "23503") return res.status(404).json({ erro: "Paciente não encontrado." });
+  if (["22P02", "22007", "22008", "22001", "23514"].includes(err.code))
+    return res.status(400).json({ erro: "Dados inválidos." });
+  console.error(err);
+  return res.status(500).json({ erro: "Erro interno." });
+}
+
+router.get("/patient/:patientId", async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      "SELECT * FROM headaches WHERE patient_id = $1 ORDER BY started_at DESC",
+      [req.params.patientId]
+    );
+    res.json(rows);
+  } catch (err) {
+    falha(res, err);
+  }
+});
+
+router.post("/", async (req, res) => {
+  const { patient_id, started_at, ended_at, intensity,
+          location, medication, relieved, triggers, notes } = req.body ?? {};
+
+  if (!patient_id || !started_at || !Number.isInteger(intensity) ||
+      intensity < 0 || intensity > 10) {
+    return res.status(400).json({
+      erro: "Indique paciente, início e intensidade (0 a 10)."
+    });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO headaches (patient_id, started_at, ended_at, intensity,
+         location, medication, relieved, triggers, notes)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+      [patient_id, started_at, ended_at || null, intensity, location || null,
+       medication || null, relieved ?? null, triggers || null, notes || null]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    falha(res, err);
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const { rowCount } = await pool.query("DELETE FROM headaches WHERE id = $1", [req.params.id]);
+    if (!rowCount) return res.status(404).json({ erro: "Registo não encontrado." });
+    res.status(204).end();
+  } catch (err) {
+    falha(res, err);
+  }
+});
+
+export default router;
