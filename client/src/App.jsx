@@ -19,10 +19,10 @@ function lerRole() {
 
 function Painel() {
   const navigate = useNavigate();
-  if (!ssessionStorage.getItem("token")) return <Navigate to="/login" replace />;
+  if (!sessionStorage.getItem("token")) return <Navigate to="/login" replace />;
 
   function sair() {
-    ssessionStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     navigate("/login");
   }
 
