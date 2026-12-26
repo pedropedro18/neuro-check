@@ -32,7 +32,7 @@ function Painel() {
         <NavLink to="/pacientes">Pacientes</NavLink>
         <NavLink to="/consultas">Consultas</NavLink>
         <NavLink to="/fila">Fila de espera</NavLink>
-        {lerRole() === "admin" && <NavLink to="/medicos">Médicos</NavLink>}
+        {lerRole() === "admin" && <NavLink to="/medicos">Adicionar médicos</NavLink>}
         <button onClick={sair}>Sair</button>
       </nav>
       <Outlet />
@@ -49,7 +49,7 @@ export default function App() {
         <Route path="/pacientes/:id" element={<PacienteDetalhe />} />
         <Route path="/consultas" element={<Consultas />} />
         <Route path="/fila" element={<FilaEspera />} />
-        <Route path="/Adicionar médicos" element={<AdicionarMedico />} />
+        <Route path="/medicos" element={<AdicionarMedico />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
