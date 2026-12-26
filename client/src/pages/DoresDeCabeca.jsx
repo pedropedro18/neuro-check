@@ -83,7 +83,7 @@ function Registos({ patientId }) {
   .registo-form { display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #fff; border-radius: 12px; }
   .registo-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
   .registo-form input, .registo-form textarea { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; border: 1px solid #9fb6bc; border-radius: 8px; }
-  .registo-form input[type="range"] { padding: 0; accent-color: #0f6e78; }
+  .registo-form input[type="range"] { padding: 0; border:0 ; accent-color: #0f6e78; }
   .registo-form button { padding: 12px; font: inherit; font-weight: 600; color: #fff; background: #0f6e78; border: 0; border-radius: 8px; cursor: pointer; }
   .registo-form ~ ul { padding: 0; list-style: none; }
   .registo-form ~ ul li { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; padding: 12px; background: #fff; border-radius: 8px; }
