@@ -1,5 +1,5 @@
-const express = require('express');
-const { randomUUID } = require('crypto');
+import express from 'express';
+import { randomUUID } from 'node:crypto';
 
 const router = express.Router();
 
@@ -65,4 +65,4 @@ router.delete('/:id', (req, res) => {
   res.status(204).end();
 });
 
-module.exports = router;
+export default router;
