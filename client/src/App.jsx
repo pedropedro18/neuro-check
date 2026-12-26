@@ -49,7 +49,7 @@ export default function App() {
         <Route path="/pacientes/:id" element={<PacienteDetalhe />} />
         <Route path="/consultas" element={<Consultas />} />
         <Route path="/fila" element={<FilaEspera />} />
-        <Route path="/medicos" element={<AdicionarMedico />} />
+        <Route path="/Adicionar médicos" element={<AdicionarMedico />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

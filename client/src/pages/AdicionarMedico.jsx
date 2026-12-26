@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API = "https://neuro-check.onrender.com";
 
 function lerRole() {
   try {
-    const t = localStorage.getItem("token").split(".")[1];
+    const t = sessionStorage.getItem("token").split(".")[1];
     return JSON.parse(atob(t.replace(/-/g, "+").replace(/_/g, "/"))).role;
   } catch {
     return "";
