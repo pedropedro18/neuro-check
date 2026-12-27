@@ -18,7 +18,7 @@ app.set("trust proxy", 1);
 app.use(helmet());
 
 const origensPermitidas = [
-  "https://neuro-check-mu.vercel.app",
+  "https://gest-agenda.vercel.app",
   "http://localhost:5173",
   ...(process.env.FRONTEND_URL || "").split(",")
 ]
