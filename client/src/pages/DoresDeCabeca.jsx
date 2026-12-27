@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 import { APP } from "../config";
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
 
 const vazio = { data: "", intensidade: 5, duracaoHoras: "", localizacao: "", observacoes: "" };
 
