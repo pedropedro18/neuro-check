@@ -28,12 +28,13 @@ function Painel() {
 
   return (
     <>
-      <nav style={{ display: "flex", flexWrap: "wrap", gap: 16, padding: 16 }}>
+      <style>{css}</style>
+      <nav className="menu">
         <NavLink to="/pacientes">Pacientes</NavLink>
         <NavLink to="/consultas">Consultas</NavLink>
         <NavLink to="/fila">Fila de espera</NavLink>
         {lerRole() === "admin" && <NavLink to="/medicos">Adicionar médicos</NavLink>}
-        <button onClick={sair}>Sair</button>
+        <button type="button" onClick={sair}>Sair</button>
       </nav>
       <Outlet />
     </>
@@ -55,3 +56,12 @@ export default function App() {
     </Routes>
   );
 }
+
+const css = `
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; background: #0f6b7a; border-radius: 10px; font-family: "Segoe UI", system-ui, sans-serif; }
+.menu a { padding: 8px 14px; border-radius: 8px; color: #fff; text-decoration: none; font-weight: 600; }
+.menu a:hover { background: rgba(255,255,255,.15); }
+.menu a.active { background: #fff; color: #0f6b7a; }
+.menu button { margin-left: auto; padding: 8px 16px; border: 1px solid #fff; border-radius: 8px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.menu a:focus-visible, .menu button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+`;
