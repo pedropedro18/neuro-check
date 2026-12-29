@@ -1,16 +1,12 @@
 import express from 'express';
-import { randomUUID } from 'node:crypto';
+// Use a mesma linha de importação da base que está no patients.routes.js
+import { pool } from '../db.js';
 
 const router = express.Router();
 
-// Armazenamento temporário em memória (apagado ao reiniciar o servidor).
-// Troque pelo seu banco de dados.
-let headaches = [];
-
-const CAMPOS = ['patientId', 'data', 'intensidade', 'duracaoHoras', 'localizacao', 'observacoes'];
-
-const pegarCampos = (body = {}) =>
-  Object.fromEntries(CAMPOS.filter((c) => body[c] !== undefined).map((c) => [c, body[c]]));
+const CAMPOS = `id, patient_id AS "patientId",
+  to_char(data, 'YYYY-MM-DD') AS data, intensidade,
+  duracao_horas::float AS "duracaoHoras", localizacao, observacoes`;
 
 function validar(h) {
   if (!h.patientId) return 'patientId é obrigatório';
@@ -20,49 +16,73 @@ function validar(h) {
   return null;
 }
 
-// Listar (opcional: ?patientId=123)
-router.get('/', (req, res) => {
+const valores = (h) => [
+  h.patientId, h.data, h.intensidade,
+  h.duracaoHoras || null, h.localizacao || null, h.observacoes || null,
+];
+
+const rota = (fn) => (req, res) =>
+  fn(req, res).catch((err) => {
+    console.error(err);
+    res.status(500).json({ erro: 'Erro no servidor' });
+  });
+
+const buscar = async (id) =>
+  (await pool.query(`SELECT ${CAMPOS} FROM headaches WHERE id::text = $1`, [id])).rows[0];
+
+const naoEncontrado = (res) => res.status(404).json({ erro: 'Registro não encontrado' });
+
+router.get('/', rota(async (req, res) => {
   const { patientId } = req.query;
-  res.json(patientId ? headaches.filter((h) => String(h.patientId) === patientId) : headaches);
-});
+  const { rows } = await pool.query(
+    `SELECT ${CAMPOS} FROM headaches
+     WHERE $1::text IS NULL OR patient_id = $1 ORDER BY data`,
+    [patientId || null]
+  );
+  res.json(rows);
+}));
 
-// Buscar um
-router.get('/:id', (req, res) => {
-  const item = headaches.find((h) => h.id === req.params.id);
-  if (!item) return res.status(404).json({ erro: 'Registro não encontrado' });
-  res.json(item);
-});
+router.get('/:id', rota(async (req, res) => {
+  const item = await buscar(req.params.id);
+  item ? res.json(item) : naoEncontrado(res);
+}));
 
-// Criar
-router.post('/', (req, res) => {
-  const dados = pegarCampos(req.body);
+router.post('/', rota(async (req, res) => {
+  const dados = req.body || {};
   const erro = validar(dados);
   if (erro) return res.status(400).json({ erro });
 
-  const novo = { id: randomUUID(), ...dados };
-  headaches.push(novo);
-  res.status(201).json(novo);
-});
+  const { rows } = await pool.query(
+    `INSERT INTO headaches
+     (patient_id, data, intensidade, duracao_horas, localizacao, observacoes)
+     VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${CAMPOS}`,
+    valores(dados)
+  );
+  res.status(201).json(rows[0]);
+}));
 
-// Atualizar
-router.put('/:id', (req, res) => {
-  const index = headaches.findIndex((h) => h.id === req.params.id);
-  if (index === -1) return res.status(404).json({ erro: 'Registro não encontrado' });
+router.put('/:id', rota(async (req, res) => {
+  const atual = await buscar(req.params.id);
+  if (!atual) return naoEncontrado(res);
 
-  const atualizado = { ...headaches[index], ...pegarCampos(req.body) };
-  const erro = validar(atualizado);
+  const novo = { ...atual, ...req.body };
+  const erro = validar(novo);
   if (erro) return res.status(400).json({ erro });
 
-  headaches[index] = atualizado;
-  res.json(atualizado);
-});
+  const { rows } = await pool.query(
+    `UPDATE headaches SET patient_id=$1, data=$2, intensidade=$3,
+     duracao_horas=$4, localizacao=$5, observacoes=$6
+     WHERE id=$7 RETURNING ${CAMPOS}`,
+    [...valores(novo), atual.id]
+  );
+  res.json(rows[0]);
+}));
 
-// Remover
-router.delete('/:id', (req, res) => {
-  const total = headaches.length;
-  headaches = headaches.filter((h) => h.id !== req.params.id);
-  if (headaches.length === total) return res.status(404).json({ erro: 'Registro não encontrado' });
-  res.status(204).end();
-});
+router.delete('/:id', rota(async (req, res) => {
+  const { rowCount } = await pool.query(
+    'DELETE FROM headaches WHERE id::text = $1', [req.params.id]
+  );
+  rowCount ? res.status(204).end() : naoEncontrado(res);
+}));
 
 export default router;
