@@ -125,11 +125,12 @@ export default function Pacientes() {
   const filtrados = useMemo(() => {
     const t = busca.trim().toLowerCase();
     if (!t) return pacientes;
+    const digitos = /^\+?[\d\s]+$/.test(t) ? t.replace(/\D/g, "") : "";
     return pacientes.filter(
       (p) =>
         p.full_name?.toLowerCase().includes(t) ||
         p.patient_code?.toLowerCase().includes(t) ||
-        p.phone?.includes(t)
+        (digitos && p.phone?.includes(digitos))
     );
   }, [pacientes, busca]);
 
