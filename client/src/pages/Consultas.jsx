@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
 import { APP } from "../config";
+import "./Consultas.css";
 
 const mensagemErro = (e, alternativa) =>
   e.response?.data?.erro || e.response?.data?.error || alternativa;
