@@ -1,102 +1,178 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
-import { APP } from "../config";
 import "./Consultas.css";
+
+const FORM_VAZIO = { patient_id: "", quando: "", reason: "" };
 
 const mensagemErro = (e, alternativa) =>
   e.response?.data?.erro || e.response?.data?.error || alternativa;
 
-const linkLembrete = (c) => {
-  const texto = `Olá! Lembramos a consulta de ${c.full_name} marcada para ${new Date(
-    c.scheduled_at
-  ).toLocaleString("pt-PT")}.`;
+const formatarData = (data) =>
+  new Date(data).toLocaleString("pt-PT", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+
+const linkLembrete = ({ full_name, scheduled_at }) => {
+  const texto = `Olá! Lembramos a consulta de ${full_name} marcada para ${formatarData(
+    scheduled_at
+  )}.`;
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 };
+
+const eProxima = (c) =>
+  c.status === "agendada" && new Date(c.scheduled_at) >= new Date();
+
+const porData = (a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at);
+
+function CartaoConsulta({ consulta, ocupado, onMudarEstado }) {
+  const { id, full_name, scheduled_at, status, reason } = consulta;
+
+  return (
+    <div className="consulta">
+      <strong>{full_name}</strong>
+      <div>
+        {formatarData(scheduled_at)} · {status}
+      </div>
+      {reason && <div>{reason}</div>}
+
+      {eProxima(consulta) && (
+        <div>
+          <a href={linkLembrete(consulta)} target="_blank" rel="noreferrer">
+            Enviar lembrete
+          </a>
+        </div>
+      )}
+
+      {status === "agendada" && (
+        <div className="acoes">
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => onMudarEstado(id, "realizada")}
+          >
+            Realizada
+          </button>
+          <button
+            type="button"
+            className="cancelar"
+            disabled={ocupado}
+            onClick={() => {
+              if (window.confirm(`Cancelar a consulta de ${full_name}?`)) {
+                onMudarEstado(id, "cancelada");
+              }
+            }}
+          >
+            Cancelar
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Consultas({ pacienteId }) {
   const [pacientes, setPacientes] = useState([]);
   const [consultas, setConsultas] = useState([]);
-  const [form, setForm] = useState({ patient_id: "", quando: "", reason: "" });
+  const [form, setForm] = useState(FORM_VAZIO);
   const [erro, setErro] = useState("");
+  const [aCarregar, setACarregar] = useState(true);
+  const [ocupado, setOcupado] = useState(false);
 
-  async function carregar() {
+  const carregar = useCallback(async () => {
     try {
+      // Na ficha de um paciente não é preciso pedir a lista de pacientes
       const [p, c] = await Promise.all([
-        api.get("/api/patients"),
+        pacienteId ? null : api.get("/api/patients"),
         api.get("/api/appointments"),
       ]);
-      setPacientes(p.data.pacientes || []);
+      if (p) setPacientes(p.data.pacientes || []);
       setConsultas(c.data || []);
       setErro("");
     } catch (e) {
       setErro(mensagemErro(e, "Erro ao carregar dados."));
+    } finally {
+      setACarregar(false);
     }
-  }
+  }, [pacienteId]);
 
   useEffect(() => {
     carregar();
-  }, []);
+  }, [carregar]);
 
-  async function marcar(e) {
-    e.preventDefault();
+  // Executa um pedido, recarrega a lista e evita cliques repetidos
+  async function executar(pedido, alternativa) {
     setErro("");
+    setOcupado(true);
     try {
+      await pedido();
+      await carregar();
+    } catch (e) {
+      setErro(mensagemErro(e, alternativa));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function atualizarCampo(e) {
+    const { name, value } = e.target;
+    setForm((atual) => ({ ...atual, [name]: value }));
+  }
+
+  function marcar(e) {
+    e.preventDefault();
+    executar(async () => {
       await api.post("/api/appointments", {
         patient_id: Number(pacienteId || form.patient_id),
         scheduled_at: new Date(form.quando).toISOString(),
-        reason: form.reason,
+        reason: form.reason.trim(),
       });
-      setForm({ patient_id: "", quando: "", reason: "" });
-      carregar();
-    } catch (e) {
-      setErro(mensagemErro(e, "Erro ao marcar consulta."));
-    }
+      setForm(FORM_VAZIO);
+    }, "Erro ao marcar consulta.");
   }
 
-  async function mudarEstado(id, status) {
-    setErro("");
-    try {
-      await api.patch(`/api/appointments/${id}`, { status });
-      carregar();
-    } catch (e) {
-      setErro(mensagemErro(e, "Erro ao atualizar."));
-    }
-  }
+  const mudarEstado = (id, status) =>
+    executar(
+      () => api.patch(`/api/appointments/${id}`, { status }),
+      "Erro ao atualizar."
+    );
 
   const lista = pacienteId
     ? consultas.filter((c) => String(c.patient_id) === String(pacienteId))
     : consultas;
 
-  const eProxima = (c) =>
-    c.status === "agendada" && new Date(c.scheduled_at) >= new Date();
-
-  const proximas = lista
-    .filter(eProxima)
-    .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
-
-  const historico = lista
-    .filter((c) => !eProxima(c))
-    .sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
+  const seccoes = [
+    {
+      titulo: "Próximas",
+      itens: lista.filter(eProxima).sort(porData),
+      vazio: "Não há consultas marcadas.",
+    },
+    {
+      titulo: "Consultas anteriores",
+      itens: lista.filter((c) => !eProxima(c)).sort((a, b) => porData(b, a)),
+      vazio: "Ainda não há histórico.",
+    },
+  ];
 
   return (
-    <div
-      style={
-        pacienteId
-          ? { marginTop: 24 }
-          : { maxWidth: 700, margin: "0 auto", padding: 16 }
-      }
-    >
+    <div className={pacienteId ? "consultas embutido" : "consultas"}>
       {!pacienteId && <Link to="/pacientes">← Voltar</Link>}
       {pacienteId ? <h2>Consultas</h2> : <h1>Consultas</h1>}
-      {erro && <p style={{ color: "crimson" }}>{erro}</p>}
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
+        </p>
+      )}
 
-      <form onSubmit={marcar} style={{ display: "grid", gap: 8 }}>
+      <form onSubmit={marcar}>
         {!pacienteId && (
           <select
+            name="patient_id"
+            aria-label="Paciente"
             required
             value={form.patient_id}
-            onChange={(e) => setForm({ ...form, patient_id: e.target.value })}
+            onChange={atualizarCampo}
           >
             <option value="">Escolher paciente</option>
             {pacientes.map((p) => (
@@ -108,58 +184,45 @@ export default function Consultas({ pacienteId }) {
         )}
         <input
           type="datetime-local"
+          name="quando"
+          aria-label="Data e hora"
           required
           value={form.quando}
-          onChange={(e) => setForm({ ...form, quando: e.target.value })}
+          onChange={atualizarCampo}
         />
         <input
+          name="reason"
+          aria-label="Motivo da consulta"
           placeholder="Motivo da consulta"
           maxLength={300}
           value={form.reason}
-          onChange={(e) => setForm({ ...form, reason: e.target.value })}
+          onChange={atualizarCampo}
         />
-        <button type="submit">Marcar consulta</button>
+        <button type="submit" disabled={ocupado}>
+          {ocupado ? "A guardar..." : "Marcar consulta"}
+        </button>
       </form>
 
-      {[
-        ["Próximas", proximas],
-        ["Consultas anteriores", historico],
-      ].map(([titulo, itens]) => (
-        <section key={titulo}>
-          <h2>
-            {titulo} ({itens.length})
-          </h2>
-          {itens.map((c) => (
-            <div
-              key={c.id}
-              style={{ borderBottom: "1px solid #ccc", padding: 8 }}
-            >
-              <strong>{c.full_name}</strong>
-              <div>
-                {new Date(c.scheduled_at).toLocaleString("pt-PT")} · {c.status}
-              </div>
-              {c.reason && <div>{c.reason}</div>}
-              {eProxima(c) && (
-                <div>
-                  <a href={linkLembrete(c)} target="_blank" rel="noreferrer">
-                    📲 Enviar lembrete
-                  </a>
-                </div>
-              )}
-              {c.status === "agendada" && (
-                <>
-                  <button onClick={() => mudarEstado(c.id, "realizada")}>
-                    Realizada
-                  </button>{" "}
-                  <button onClick={() => mudarEstado(c.id, "cancelada")}>
-                    Cancelar
-                  </button>
-                </>
-              )}
-            </div>
-          ))}
-        </section>
-      ))}
+      {aCarregar ? (
+        <p>A carregar consultas...</p>
+      ) : (
+        seccoes.map(({ titulo, itens, vazio }) => (
+          <section key={titulo}>
+            <h2>
+              {titulo} ({itens.length})
+            </h2>
+            {itens.length === 0 && <p>{vazio}</p>}
+            {itens.map((c) => (
+              <CartaoConsulta
+                key={c.id}
+                consulta={c}
+                ocupado={ocupado}
+                onMudarEstado={mudarEstado}
+              />
+            ))}
+          </section>
+        ))
+      )}
     </div>
   );
 }

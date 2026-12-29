@@ -10,3 +10,16 @@ form button { padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
   background: #0b4f7a; color: #fff; border: 0; border-radius: 8px; }
 
 form button:hover { background: #083a5a; }
+.consulta { max-width: 520px; background: #fff; padding: 18px 24px;
+  margin-bottom: 12px; border-radius: 12px; box-shadow: 0 2px 10px #0001;
+  line-height: 1.7; }
+
+.consulta strong { font-size: 18px; }
+
+.consulta a { color: #15803d; font-weight: 600; text-decoration: none; }
+
+.consulta button { margin-top: 10px; padding: 8px 16px; border: 0;
+  border-radius: 8px; cursor: pointer; font-weight: 600;
+  background: #0b4f7a; color: #fff; }
+
+.consulta button:last-of-type { background: #fee2e2; color: #b91c1c; }
